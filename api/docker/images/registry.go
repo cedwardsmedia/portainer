@@ -1,8 +1,6 @@
 package images
 
 import (
-	"cmp"
-	"strings"
 	"time"
 
 	portainer "github.com/portainer/portainer/api"
@@ -95,44 +93,13 @@ func (c *RegistryClient) EncodedCertainRegistryAuth(registry *portainer.Registry
 	return registryutils.GetRegistryAuthHeader(registry)
 }
 
-// findBestMatchRegistry finds out the best match registry for repository @Meng
-// matching precedence:
-// 1. both domain name and username matched (for dockerhub only)
-// 2. only URL matched
-// 3. pick up the first dockerhub registry
+// findBestMatchRegistry returns the registry whose credentials can be used for the repository.
 func findBestMatchRegistry(repository string, registries []portainer.Registry) (*portainer.Registry, error) {
-	cachedRegistry, err := cachedRegistry(repository)
-	if err == nil {
-		return cachedRegistry, nil
+	if cached, err := cachedRegistry(repository); err == nil {
+		return cached, nil
 	}
 
-	var match1, match2, match3 *portainer.Registry
-
-	for _, registry := range registries {
-		if strings.Contains(repository, registry.URL) {
-			match2 = &registry
-		}
-
-		if registry.Type != portainer.DockerHubRegistry {
-			continue
-		}
-
-		// try to match repository examples:
-		//   <USERNAME>/nginx:latest
-		//   docker.io/<USERNAME>/nginx:latest
-		if strings.HasPrefix(repository, registry.Username+"/") || strings.HasPrefix(repository, registry.URL+"/"+registry.Username+"/") {
-			match1 = &registry
-		}
-
-		// try to match repository examples:
-		//   portainer/portainer-ee:latest
-		//   <NON-USERNAME>/portainer-ee:latest
-		if match3 == nil {
-			match3 = &registry
-		}
-	}
-
-	match := cmp.Or(match1, match2, match3)
+	match := registryutils.MatchRegistry(repository, registries)
 	if match == nil {
 		return nil, errors.New("no registries matched")
 	}

@@ -18,48 +18,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestImageMatchesRegistryURL(t *testing.T) {
-	t.Parallel()
-
-	f := func(image, registryURL string, expected bool) {
-		t.Helper()
-
-		require.Equal(t, expected, ImageMatchesRegistryURL(image, registryURL), "image %q, registry %q", image, registryURL)
-	}
-
-	// Docker Hub short name normalizes to docker.io
-	f("nginx", "docker.io", true)
-	f("user/nginx:latest", "docker.io", true)
-	f("index.docker.io/user/nginx", "docker.io", true)
-
-	// Custom registry with port and feed path
-	f("registry.example.com:5000/feed/app:1.0", "registry.example.com:5000/feed", true)
-	f("REGISTRY.example.com/app", "registry.example.com", true)
-	f("registry.example.com:5000/feed/team/app", "registry.example.com:5000/feed", true)
-
-	// Registry URL stored with a scheme or a trailing slash
-	f("registry.example.com/app", "https://registry.example.com", true)
-	f("registry.example.com/app", "http://registry.example.com", true)
-	f("registry.example.com/app", "registry.example.com/", true)
-	f("registry.example.com/feed/app", "https://registry.example.com/feed/", true)
-
-	// Image outside the registry path
-	f("registry.example.com:5000/other/app", "registry.example.com:5000/feed", false)
-	f("registry.example.com:5000/feedx/app", "registry.example.com:5000/feed", false)
-	f("registry.example.com/app", "https://registry.example.com/feed", false)
-
-	// Image on a different host than the registry
-	f("attacker.example/x", "registry.example.com", false)
-	f("attacker.example/registry.example.com/x", "registry.example.com", false)
-	f("registry.example.com.attacker.example/x", "registry.example.com", false)
-	f("registry.example.com:5001/x", "registry.example.com:5000", false)
-	f("nginx", "registry.example.com", false)
-
-	// Missing or invalid image
-	f("", "registry.example.com", false)
-	f("Invalid//Image", "registry.example.com", false)
-}
-
 func TestServiceSpecImage(t *testing.T) {
 	t.Parallel()
 

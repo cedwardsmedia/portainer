@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"io"
 	"net/http"
-	"strings"
 
 	portainer "github.com/portainer/portainer/api"
 	"github.com/portainer/portainer/api/dataservices"
@@ -12,7 +11,6 @@ import (
 	"github.com/portainer/portainer/api/internal/registryutils"
 	"github.com/portainer/portainer/api/logs"
 
-	"github.com/distribution/reference"
 	"github.com/segmentio/encoding/json"
 )
 
@@ -61,7 +59,7 @@ func createRegistryAuthenticationHeader(
 		}
 	}
 
-	if matchingRegistry == nil || !ImageMatchesRegistryURL(image, matchingRegistry.URL) {
+	if matchingRegistry == nil || !registryutils.ImageMatchesRegistryURL(image, matchingRegistry.URL) {
 		return
 	}
 
@@ -74,25 +72,6 @@ func createRegistryAuthenticationHeader(
 	authenticationHeader.Password = matchingRegistry.Password
 
 	return
-}
-
-func ImageMatchesRegistryURL(image, registryURL string) bool {
-	named, err := reference.ParseNormalizedNamed(image)
-	if err != nil {
-		return false
-	}
-
-	registryURL = strings.TrimPrefix(registryURL, "https://")
-	registryURL = strings.TrimPrefix(registryURL, "http://")
-	registryHost, registryPath, _ := strings.Cut(strings.Trim(registryURL, "/"), "/")
-
-	if !strings.EqualFold(reference.Domain(named), registryHost) {
-		return false
-	}
-
-	imagePath := reference.Path(named)
-
-	return registryPath == "" || imagePath == registryPath || strings.HasPrefix(imagePath, registryPath+"/")
 }
 
 func ServiceSpecImage(request *http.Request) (string, error) {

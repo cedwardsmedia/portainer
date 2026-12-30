@@ -12,6 +12,7 @@ import (
 	"github.com/portainer/portainer/api/dataservices"
 	"github.com/portainer/portainer/api/docker/consts"
 	"github.com/portainer/portainer/api/docker/images"
+	"github.com/portainer/portainer/api/internal/registryutils"
 	"github.com/portainer/portainer/pkg/libhttp/ssrf"
 
 	cerrdefs "github.com/containerd/errdefs"
@@ -239,7 +240,7 @@ func serviceName(ctr container.Summary) string {
 
 // remoteDigest returns the digest of an image in its registry, from the cache unless it was checked before notBefore.
 func (c *Checker) remoteDigest(ctx context.Context, img images.Image, notBefore time.Time) (digest.Digest, error) {
-	registry := matchRegistry(img, c.registries)
+	registry := registryutils.MatchRegistry(img.Name(), c.registries)
 
 	// Results are kept apart by registry, so that users only see what the credentials they may use can see
 	var registryID portainer.RegistryID
