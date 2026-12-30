@@ -632,6 +632,10 @@ export type EndpointsEndpointSettingsUpdatePayload = {
    * Whether host management features are enabled
    */
   enableHostManagementFeatures?: boolean;
+  /**
+   * Whether registries are checked for newer versions of the images used by containers and stacks
+   */
+  enableImageNotification?: boolean;
   gpus?: Array<PortainerPair>;
 };
 
@@ -880,6 +884,46 @@ export type ImagesImageResponse = {
    * supplied only when withUsage is true
    */
   used?: boolean;
+};
+
+export const ImagesStatus = {
+  /**
+   * Processing
+   */
+  PROCESSING: 'processing',
+  /**
+   * Outdated
+   */
+  OUTDATED: 'outdated',
+  /**
+   * Updated
+   */
+  UPDATED: 'updated',
+  /**
+   * Skipped
+   */
+  SKIPPED: 'skipped',
+  /**
+   * Preparing
+   */
+  PREPARING: 'preparing',
+  /**
+   * Error
+   */
+  ERROR: 'error',
+} as const;
+
+export type ImagesStatus = (typeof ImagesStatus)[keyof typeof ImagesStatus];
+
+export type ImagestatusResult = {
+  /**
+   * Explanation of the status
+   */
+  Message?: string;
+  /**
+   * Whether a newer image is available
+   */
+  Status?: 'updated' | 'outdated' | 'skipped' | 'error';
 };
 
 export type IntstrIntOrString = {
@@ -2596,6 +2640,10 @@ export type PortainerEndpoint = {
    */
   EdgeKey: string;
   EnableGPUManagement?: boolean;
+  /**
+   * Whether registries are checked for newer versions of the images used by containers and stacks
+   */
+  EnableImageNotification?: boolean;
   Gpus?: Array<PortainerPair>;
   /**
    * Environment(Endpoint) group identifier
@@ -13916,6 +13964,51 @@ export type DockerContainerGpusInspectResponses = {
 export type DockerContainerGpusInspectResponse =
   DockerContainerGpusInspectResponses[keyof DockerContainerGpusInspectResponses];
 
+export type DockerContainerImageStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Environment identifier
+     */
+    environmentId: number;
+    /**
+     * Container identifier (full ID, short ID or name)
+     */
+    containerId: string;
+  };
+  query?: never;
+  url: '/docker/{environmentId}/containers/{containerId}/image_status';
+};
+
+export type DockerContainerImageStatusErrors = {
+  /**
+   * Invalid request, or image checks are disabled for the environment
+   */
+  400: unknown;
+  /**
+   * Permission denied to access the container
+   */
+  403: unknown;
+  /**
+   * Environment or container not found
+   */
+  404: unknown;
+  /**
+   * Internal server error
+   */
+  500: unknown;
+};
+
+export type DockerContainerImageStatusResponses = {
+  /**
+   * Success
+   */
+  200: ImagestatusResult;
+};
+
+export type DockerContainerImageStatusResponse =
+  DockerContainerImageStatusResponses[keyof DockerContainerImageStatusResponses];
+
 export type DockerContainerRecreateData = {
   /**
    * Recreate options
@@ -23217,6 +23310,47 @@ export type StackGitRedeployResponses = {
 
 export type StackGitRedeployResponse =
   StackGitRedeployResponses[keyof StackGitRedeployResponses];
+
+export type StackImagesStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Stack identifier
+     */
+    id: number;
+  };
+  query?: never;
+  url: '/stacks/{id}/images_status';
+};
+
+export type StackImagesStatusErrors = {
+  /**
+   * Invalid request, not a Compose stack, or image checks are disabled for the environment
+   */
+  400: unknown;
+  /**
+   * Permission denied
+   */
+  403: unknown;
+  /**
+   * Stack or environment not found
+   */
+  404: unknown;
+  /**
+   * Server error
+   */
+  500: unknown;
+};
+
+export type StackImagesStatusResponses = {
+  /**
+   * Success
+   */
+  200: ImagestatusResult;
+};
+
+export type StackImagesStatusResponse =
+  StackImagesStatusResponses[keyof StackImagesStatusResponses];
 
 export type StackMigrateData = {
   /**

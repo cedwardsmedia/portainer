@@ -28,6 +28,7 @@ function StacksController($scope, $state, Notifications, StackService, Authentic
   }
 
   $scope.createEnabled = false;
+  $scope.enableImageNotification = endpoint.EnableImageNotification;
 
   $scope.getStacks = getStacks;
 

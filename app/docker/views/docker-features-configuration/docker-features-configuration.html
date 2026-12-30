@@ -198,11 +198,13 @@
           <div class="form-group">
             <div class="col-sm-12">
               <por-switch-field
-                label="'Show image up to date indicators for Stacks, Services and Containers'"
-                checked="false"
-                name="'outOfDateImageToggle'"
+                label="'Show image update indicators for containers and Compose stacks'"
+                tooltip="'Portainer contacts the registries of the images in use to check for newer versions. The names of locally built images may be sent to Docker Hub. Only available with Docker Standalone.'"
+                checked="$ctrl.state.enableImageNotification"
+                name="'enableImageNotification'"
+                on-change="($ctrl.onToggleImageNotification)"
                 label-class="'col-sm-7 col-lg-4'"
-                feature-id="$ctrl.limitedFeatureUpToDateImage"
+                disabled="!$ctrl.isDockerStandaloneEnv"
               ></por-switch-field>
             </div>
           </div>

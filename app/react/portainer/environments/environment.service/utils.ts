@@ -41,6 +41,7 @@ export function toEnvironment(endpoint: PortainerEndpoint): Environment {
     TagIds: endpoint.TagIds ?? [],
     Gpus: endpoint.Gpus ?? [],
     EnableGPUManagement: endpoint.EnableGPUManagement ?? false,
+    EnableImageNotification: endpoint.EnableImageNotification ?? false,
     Snapshots: endpoint.Snapshots?.map(toDockerSnapshot) || [],
     Agent: {
       Version: endpoint.Agent?.Version || '',
@@ -58,7 +59,6 @@ export function toEnvironment(endpoint: PortainerEndpoint): Environment {
       hideWebEditor: false,
       overrideGlobalOptions: false,
     },
-    EnableImageNotification: false,
   };
 }
 

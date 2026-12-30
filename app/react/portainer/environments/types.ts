@@ -141,11 +141,11 @@ export interface Environment extends EnvironmentBase {
   Agent: { Version: string; IsOutdated?: boolean };
   Edge: EnvironmentEdge;
   EnableGPUManagement: boolean;
+  EnableImageNotification: boolean;
   Kubernetes: KubernetesSettings;
 
   // Fields not in CE PortainerEndpoint (EE-only in server)
   LocalTimeZone?: string;
-  EnableImageNotification: boolean;
   ChangeWindow: EndpointChangeWindow;
   DeploymentOptions: DeploymentOptions | null;
   StatusMessage?: EnvironmentStatusMessage;

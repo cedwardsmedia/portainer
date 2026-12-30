@@ -6,6 +6,7 @@ import { useEnvironment } from '@/react/portainer/environments/queries';
 import { statusIcon } from '@/react/docker/components/ImageStatus/helpers';
 
 import { Icon } from '@@/Icon';
+import { TooltipWithChildren } from '@@/Tip/TooltipWithChildren';
 
 import { getStackImagesStatus } from './getStackImagesStatus';
 
@@ -34,7 +35,13 @@ export function StackImageStatus({ stackId, environmentId }: Props) {
     );
   }
 
-  return <Icon icon={statusIcon(data)} className="!mr-1 align-middle" />;
+  return (
+    <TooltipWithChildren message={data.Message}>
+      <span role="img" aria-label={data.Message}>
+        <Icon icon={statusIcon(data)} className="!mr-1 align-middle" />
+      </span>
+    </TooltipWithChildren>
+  );
 }
 
 export function useStackImageNotification(
@@ -51,6 +58,7 @@ export function useStackImageNotification(
     () => getStackImagesStatus(stackId),
     {
       enabled: enableImageNotificationQuery.data,
+      staleTime: 5 * 60 * 1000, // the server caches registry results for longer
     }
   );
 }

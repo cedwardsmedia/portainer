@@ -514,6 +514,9 @@ type (
 
 		EnableGPUManagement bool `json:"EnableGPUManagement,omitempty"`
 
+		// Whether registries are checked for newer versions of the images used by containers and stacks
+		EnableImageNotification bool `json:"EnableImageNotification,omitempty"`
+
 		// Deprecated fields
 		// Deprecated in DBVersion == 4
 		TLS           bool   `json:"TLS,omitempty" swaggerignore:"true"`

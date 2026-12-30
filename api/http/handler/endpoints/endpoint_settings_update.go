@@ -33,6 +33,9 @@ type endpointSettingsUpdatePayload struct {
 
 	EnableGPUManagement *bool `json:"enableGPUManagement" example:"false"`
 
+	// Whether registries are checked for newer versions of the images used by containers and stacks
+	EnableImageNotification *bool `json:"enableImageNotification" example:"false"`
+
 	Gpus []portainer.Pair `json:"gpus"`
 }
 
@@ -121,6 +124,10 @@ func (handler *Handler) endpointSettingsUpdate(w http.ResponseWriter, r *http.Re
 
 	if payload.EnableGPUManagement != nil {
 		endpoint.EnableGPUManagement = *payload.EnableGPUManagement
+	}
+
+	if payload.EnableImageNotification != nil {
+		endpoint.EnableImageNotification = *payload.EnableImageNotification
 	}
 
 	if payload.Gpus != nil {

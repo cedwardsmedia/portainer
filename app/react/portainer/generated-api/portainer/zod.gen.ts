@@ -291,6 +291,20 @@ export const zImagesImageResponse = z.object({
   used: z.boolean().optional(),
 });
 
+export const zImagesStatus = z.enum([
+  'processing',
+  'outdated',
+  'updated',
+  'skipped',
+  'preparing',
+  'error',
+]);
+
+export const zImagestatusResult = z.object({
+  Message: z.string().optional(),
+  Status: z.enum(['updated', 'outdated', 'skipped', 'error']).optional(),
+});
+
 export const zIntstrType = z.union([z.literal(0), z.literal(1)]);
 
 export const zIntstrIntOrString = z.object({
@@ -1237,6 +1251,7 @@ export const zEndpointsEndpointSettingsUpdatePayload = z.object({
   allowVolumeBrowserForRegularUsers: z.boolean().optional(),
   enableGPUManagement: z.boolean().optional(),
   enableHostManagementFeatures: z.boolean().optional(),
+  enableImageNotification: z.boolean().optional(),
   gpus: z.array(zPortainerPair).optional(),
 });
 
@@ -1697,6 +1712,7 @@ export const zPortainerEndpoint = z.object({
   EdgeID: z.string().optional(),
   EdgeKey: z.string(),
   EnableGPUManagement: z.boolean().optional(),
+  EnableImageNotification: z.boolean().optional(),
   Gpus: z.array(zPortainerPair).optional(),
   GroupId: z.int(),
   Heartbeat: z.boolean().optional(),
@@ -4683,6 +4699,16 @@ export const zDockerContainerGpusInspectPath = z.object({
 export const zDockerContainerGpusInspectResponse =
   zContainersContainerGpusResponse;
 
+export const zDockerContainerImageStatusPath = z.object({
+  environmentId: z.int(),
+  containerId: z.string(),
+});
+
+/**
+ * Success
+ */
+export const zDockerContainerImageStatusResponse = zImagestatusResult;
+
 /**
  * Recreate options
  */
@@ -7295,6 +7321,15 @@ export const zStackGitRedeployQuery = z.object({
  * Success
  */
 export const zStackGitRedeployResponse = zPortainerStack;
+
+export const zStackImagesStatusPath = z.object({
+  id: z.int(),
+});
+
+/**
+ * Success
+ */
+export const zStackImagesStatusResponse = zImagestatusResult;
 
 /**
  * Stack migration details

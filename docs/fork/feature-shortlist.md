@@ -18,9 +18,9 @@ The source for these is public, so the design and shared components can be reuse
 
 ## Finish what is already in the Docker code
 
-| #   | Feature                    | What exists today                                                                            | Size |
-| --- | -------------------------- | -------------------------------------------------------------------------------------------- | ---- |
-| 8   | **Image update indicator** | `api/docker/images/status.go` compares local and registry digests, but no API route calls it | S-M  |
+| #   | Feature                    | What exists today                                                                                                                            | Size |
+| --- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 8   | **Image update indicator** | Built, for containers and Compose stacks on standalone Docker. Turn it on per environment under Host > Setup. Swarm services are not covered | Done |
 
 ## Ideas from 3.x release notes
 
@@ -39,4 +39,4 @@ Helm, ingress and Gateway API, namespaces, Kubernetes RBAC, pod security policie
 
 ## Suggested order
 
-Start with **8** and **4**: small, visible, and mostly built. Then **2** and **1**, which make changing a stack much safer.
+**8** is built. Next is **4**: small and visible. Then **2** and **1**, which make changing a stack much safer.

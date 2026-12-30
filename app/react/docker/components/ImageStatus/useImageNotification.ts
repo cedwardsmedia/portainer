@@ -7,6 +7,9 @@ import { ContainerId } from '@/react/docker/containers/types';
 
 import { ImageStatus, ResourceID, ResourceType } from './types';
 
+// the server caches registry results for longer than this
+const staleTime = 5 * 60 * 1000;
+
 export function useImageNotification(
   environmentId: number,
   resourceId: ResourceID,
@@ -30,6 +33,7 @@ export function useImageNotification(
         : getContainerImagesStatus(environmentId, resourceId, nodeName),
     {
       enabled,
+      staleTime,
     }
   );
 }

@@ -129,6 +129,9 @@ import type {
   DockerContainerGpusInspectData,
   DockerContainerGpusInspectErrors,
   DockerContainerGpusInspectResponses,
+  DockerContainerImageStatusData,
+  DockerContainerImageStatusErrors,
+  DockerContainerImageStatusResponses,
   DockerContainerRecreateData,
   DockerContainerRecreateErrors,
   DockerContainerRecreateResponses,
@@ -701,6 +704,9 @@ import type {
   StackGitRedeployData,
   StackGitRedeployErrors,
   StackGitRedeployResponses,
+  StackImagesStatusData,
+  StackImagesStatusErrors,
+  StackImagesStatusResponses,
   StackInspectData,
   StackInspectErrors,
   StackInspectResponses,
@@ -959,6 +965,8 @@ import {
   zDescribeResourceResponse,
   zDockerContainerGpusInspectPath,
   zDockerContainerGpusInspectResponse,
+  zDockerContainerImageStatusPath,
+  zDockerContainerImageStatusResponse,
   zDockerContainerRecreateBody,
   zDockerContainerRecreatePath,
   zDockerDashboardPath,
@@ -1396,6 +1404,8 @@ import {
   zStackGitRedeployPath,
   zStackGitRedeployQuery,
   zStackGitRedeployResponse,
+  zStackImagesStatusPath,
+  zStackImagesStatusResponse,
   zStackInspectPath,
   zStackInspectResponse,
   zStackListQuery,
@@ -2053,6 +2063,43 @@ export const dockerContainerGpusInspect = <ThrowOnError extends boolean = true>(
       { name: 'Authorization', type: 'apiKey' },
     ],
     url: '/docker/{environmentId}/containers/{containerId}/gpus',
+    ...options,
+  });
+
+/**
+ * Check whether a newer image is available for a container
+ *
+ * Compares the image used by the container with the one in its registry. Registry results are cached for up to an hour.
+ * **Access policy**: authenticated user with access to the environment and to the container through its resource control
+ */
+export const dockerContainerImageStatus = <ThrowOnError extends boolean = true>(
+  options: Options<DockerContainerImageStatusData, ThrowOnError>
+): RequestResult<
+  DockerContainerImageStatusResponses,
+  DockerContainerImageStatusErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).get<
+    DockerContainerImageStatusResponses,
+    DockerContainerImageStatusErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zDockerContainerImageStatusPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseType: 'json',
+    responseValidator: async (data) =>
+      await zDockerContainerImageStatusResponse.parseAsync(data),
+    security: [
+      { name: 'X-API-KEY', type: 'apiKey' },
+      { name: 'Authorization', type: 'apiKey' },
+    ],
+    url: '/docker/{environmentId}/containers/{containerId}/image_status',
     ...options,
   });
 
@@ -9929,6 +9976,43 @@ export const stackGitRedeploy = <ThrowOnError extends boolean = true>(
       'Content-Type': 'application/json',
       ...options.headers,
     },
+  });
+
+/**
+ * Check whether newer images are available for a stack
+ *
+ * Compares the images used by the containers of a Compose stack with the ones in their registries. Registry results are cached for up to an hour.
+ * **Access policy**: restricted
+ */
+export const stackImagesStatus = <ThrowOnError extends boolean = true>(
+  options: Options<StackImagesStatusData, ThrowOnError>
+): RequestResult<
+  StackImagesStatusResponses,
+  StackImagesStatusErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).get<
+    StackImagesStatusResponses,
+    StackImagesStatusErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zStackImagesStatusPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseType: 'json',
+    responseValidator: async (data) =>
+      await zStackImagesStatusResponse.parseAsync(data),
+    security: [
+      { name: 'X-API-KEY', type: 'apiKey' },
+      { name: 'Authorization', type: 'apiKey' },
+    ],
+    url: '/stacks/{id}/images_status',
+    ...options,
   });
 
 /**

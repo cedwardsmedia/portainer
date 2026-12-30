@@ -1105,6 +1105,11 @@ definitions:
         description: Whether host management features are enabled
         example: true
         type: boolean
+      enableImageNotification:
+        description: Whether registries are checked for newer versions of the images
+          used by containers and stacks
+        example: false
+        type: boolean
       gpus:
         items:
           $ref: '#/definitions/portainer.Pair'
@@ -1433,6 +1438,39 @@ definitions:
           Used is true if the image is used by at least one container
           supplied only when withUsage is true
         type: boolean
+    type: object
+  images.Status:
+    enum:
+    - processing
+    - outdated
+    - updated
+    - skipped
+    - preparing
+    - error
+    type: string
+    x-enum-varnames:
+    - Processing
+    - Outdated
+    - Updated
+    - Skipped
+    - Preparing
+    - Error
+  imagestatus.Result:
+    properties:
+      Message:
+        description: Explanation of the status
+        example: A newer version of nginx:latest is available
+        type: string
+      Status:
+        allOf:
+        - $ref: '#/definitions/images.Status'
+        description: Whether a newer image is available
+        enum:
+        - updated
+        - outdated
+        - skipped
+        - error
+        example: outdated
     type: object
   intstr.IntOrString:
     properties:
@@ -3689,6 +3727,10 @@ definitions:
         description: The key which is used to map the agent to Portainer
         type: string
       EnableGPUManagement:
+        type: boolean
+      EnableImageNotification:
+        description: Whether registries are checked for newer versions of the images
+          used by containers and stacks
         type: boolean
       Gpus:
         items:
@@ -15461,6 +15503,44 @@ paths:
       summary: Fetch container gpus data
       tags:
       - docker
+  /docker/{environmentId}/containers/{containerId}/image_status:
+    get:
+      description: |-
+        Compares the image used by the container with the one in its registry. Registry results are cached for up to an hour.
+        **Access policy**: authenticated user with access to the environment and to the container through its resource control
+      operationId: dockerContainerImageStatus
+      parameters:
+      - description: Environment identifier
+        in: path
+        name: environmentId
+        required: true
+        type: integer
+      - description: Container identifier (full ID, short ID or name)
+        in: path
+        name: containerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/imagestatus.Result'
+        "400":
+          description: Invalid request, or image checks are disabled for the environment
+        "403":
+          description: Permission denied to access the container
+        "404":
+          description: Environment or container not found
+        "500":
+          description: Internal server error
+      security:
+      - ApiKeyAuth: []
+      - jwt: []
+      summary: Check whether a newer image is available for a container
+      tags:
+      - docker
   /docker/{environmentId}/containers/{containerId}/recreate:
     post:
       consumes:
@@ -24339,6 +24419,40 @@ paths:
       - ApiKeyAuth: []
       - jwt: []
       summary: Redeploy a stack
+      tags:
+      - stacks
+  /stacks/{id}/images_status:
+    get:
+      description: |-
+        Compares the images used by the containers of a Compose stack with the ones in their registries. Registry results are cached for up to an hour.
+        **Access policy**: restricted
+      operationId: StackImagesStatus
+      parameters:
+      - description: Stack identifier
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/imagestatus.Result'
+        "400":
+          description: Invalid request, not a Compose stack, or image checks are disabled
+            for the environment
+        "403":
+          description: Permission denied
+        "404":
+          description: Stack or environment not found
+        "500":
+          description: Server error
+      security:
+      - ApiKeyAuth: []
+      - jwt: []
+      summary: Check whether newer images are available for a stack
       tags:
       - stacks
   /stacks/{id}/migrate:

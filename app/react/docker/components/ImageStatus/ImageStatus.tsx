@@ -6,6 +6,7 @@ import { EnvironmentId } from '@/react/portainer/environments/types';
 import { isBE } from '@/react/portainer/feature-flags/feature-flags.service';
 
 import { Icon } from '@@/Icon';
+import { TooltipWithChildren } from '@@/Tip/TooltipWithChildren';
 
 import { ResourceID, ResourceType } from './types';
 import { useImageNotification } from './useImageNotification';
@@ -40,7 +41,8 @@ export function ImageStatus({
     return null;
   }
 
-  if (!isBE) {
+  // services are not supported by the CE server
+  if (!isBE && resourceType === ResourceType.SERVICE) {
     return null;
   }
 
@@ -55,6 +57,14 @@ export function ImageStatus({
   }
 
   return (
-    <Icon icon={statusIcon(data)} size="sm" className="!mr-1 align-middle" />
+    <TooltipWithChildren message={data.Message}>
+      <span role="img" aria-label={data.Message}>
+        <Icon
+          icon={statusIcon(data)}
+          size="sm"
+          className="!mr-1 align-middle"
+        />
+      </span>
+    </TooltipWithChildren>
   );
 }

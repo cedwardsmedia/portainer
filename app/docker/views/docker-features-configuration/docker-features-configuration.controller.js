@@ -12,7 +12,6 @@ export default class DockerFeaturesConfigurationController {
     this.StateManager = StateManager;
 
     this.limitedFeatureAutoUpdate = FeatureId.HIDE_AUTO_UPDATE_WINDOW;
-    this.limitedFeatureUpToDateImage = FeatureId.IMAGE_UP_TO_DATE_INDICATOR;
 
     this.formValues = {
       enableHostManagementFeatures: false,
@@ -39,6 +38,7 @@ export default class DockerFeaturesConfigurationController {
     this.onChangeField = this.onChangeField.bind(this);
     this.onToggleAutoUpdate = this.onToggleAutoUpdate.bind(this);
     this.onToggleGPUManagement = this.onToggleGPUManagement.bind(this);
+    this.onToggleImageNotification = this.onToggleImageNotification.bind(this);
     this.onGpusChange = this.onGpusChange.bind(this);
     this.onChangeEnableHostManagementFeatures = this.onChangeField('enableHostManagementFeatures');
     this.onChangeAllowVolumeBrowserForRegularUsers = this.onChangeField('allowVolumeBrowserForRegularUsers');
@@ -61,6 +61,12 @@ export default class DockerFeaturesConfigurationController {
   onToggleGPUManagement(checked) {
     this.$scope.$evalAsync(() => {
       this.state.enableGPUManagement = checked;
+    });
+  }
+
+  onToggleImageNotification(checked) {
+    this.$scope.$evalAsync(() => {
+      this.state.enableImageNotification = checked;
     });
   }
 
@@ -128,6 +134,7 @@ export default class DockerFeaturesConfigurationController {
           allowSysctlSettingForRegularUsers: !this.formValues.disableSysctlSettingForRegularUsers,
           allowSecurityOptForRegularUsers: !this.formValues.disableSecurityOptForRegularUsers,
           enableGPUManagement: this.state.enableGPUManagement,
+          enableImageNotification: this.state.enableImageNotification,
           gpus,
         };
 
@@ -170,6 +177,7 @@ export default class DockerFeaturesConfigurationController {
     // this.endpoint.Gpus could be null as it is Gpus: []Pair in the API
     this.endpoint.Gpus = this.endpoint.Gpus || [];
     this.state.enableGPUManagement = this.isDockerStandaloneEnv && (this.endpoint.EnableGPUManagement || this.endpoint.Gpus.length > 0);
+    this.state.enableImageNotification = this.isDockerStandaloneEnv && this.endpoint.EnableImageNotification;
     this.initialGPUs = this.endpoint.Gpus;
     this.initialEnableGPUManagement = this.endpoint.EnableGPUManagement;
   }

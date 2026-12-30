@@ -4,6 +4,7 @@ import { ServiceViewModel } from '@/docker/models/service';
 import { ImageStatus } from '@/react/docker/components/ImageStatus';
 import { hideShaSum } from '@/docker/filters/utils';
 import { useEnvironmentId } from '@/react/hooks/useEnvironmentId';
+import { isBE } from '@/react/portainer/feature-flags/feature-flags.service';
 import { ResourceType } from '@/react/docker/components/ImageStatus/types';
 import { ImageUpToDateTooltip } from '@/react/docker/components/datatable/TableColumnHeaderImageUpToDate';
 
@@ -19,7 +20,7 @@ function Header() {
   return (
     <>
       Image
-      <ImageUpToDateTooltip />
+      {isBE && <ImageUpToDateTooltip />}
     </>
   );
 }

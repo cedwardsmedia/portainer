@@ -123,3 +123,11 @@ func TestUpdateParsedImage(t *testing.T) {
 		is.Equal("gcr.io/k8s-minikube/kicbase:v0.0.30", image.String())
 	})
 }
+
+func TestParseImage_GHCRWithoutNamespace(t *testing.T) {
+	t.Parallel()
+
+	image, err := ParseImage(ParseImageOptions{Name: "ghcr.io/app"})
+	require.NoError(t, err)
+	require.Empty(t, image.HubLink)
+}
