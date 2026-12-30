@@ -8,6 +8,7 @@ import (
 	"github.com/portainer/portainer/api/docker/imagestatus"
 	httperrors "github.com/portainer/portainer/api/http/errors"
 	"github.com/portainer/portainer/api/http/security"
+	"github.com/portainer/portainer/api/internal/registryutils/access"
 	"github.com/portainer/portainer/api/logs"
 	"github.com/portainer/portainer/api/stacks/stackutils"
 	httperror "github.com/portainer/portainer/pkg/libhttp/error"
@@ -74,10 +75,10 @@ func (handler *Handler) stackImagesStatus(w http.ResponseWriter, r *http.Request
 		return httperror.InternalServerError("Unable to retrieve a resource control associated to the stack", err)
 	}
 
-	access, err := handler.userCanAccessStack(securityContext, resourceControl)
+	canAccess, err := handler.userCanAccessStack(securityContext, resourceControl)
 	if err != nil {
 		return httperror.InternalServerError("Unable to verify user authorizations to validate stack access", err)
-	} else if !access {
+	} else if !canAccess {
 		return httperror.Forbidden("Access denied to resource", httperrors.ErrResourceAccessDenied)
 	}
 
@@ -94,7 +95,7 @@ func (handler *Handler) stackImagesStatus(w http.ResponseWriter, r *http.Request
 	var registries []portainer.Registry
 	if err := handler.DataStore.ViewTx(func(tx dataservices.DataStoreTx) error {
 		var err error
-		registries, err = imagestatus.AccessibleRegistries(tx, securityContext, endpoint.ID)
+		registries, err = access.AccessibleRegistries(tx, securityContext, endpoint.ID)
 
 		return err
 	}); err != nil {

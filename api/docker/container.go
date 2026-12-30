@@ -68,8 +68,8 @@ func clearMacAddrs(n network.NetworkingConfig) network.NetworkingConfig {
 	return netConfig
 }
 
-// Recreate a container
-func (c *ContainerService) Recreate(ctx context.Context, endpoint *portainer.Endpoint, containerId string, forcePullImage bool, imageTag, nodeName string) (*types.ContainerJSON, error) {
+// Recreate a container. When pulling its image, only the credentials of the given registries can be used.
+func (c *ContainerService) Recreate(ctx context.Context, endpoint *portainer.Endpoint, containerId string, forcePullImage bool, registries []portainer.Registry, imageTag, nodeName string) (*types.ContainerJSON, error) {
 	cli, err := c.factory.CreateClient(endpoint, nodeName, nil)
 	if err != nil {
 		return nil, errors.Wrap(err, "create client error")
@@ -103,7 +103,7 @@ func (c *ContainerService) Recreate(ctx context.Context, endpoint *portainer.End
 
 	// 1. pull image if you need force pull
 	if forcePullImage {
-		puller := images.NewPuller(cli, images.NewRegistryClient(c.dataStore), c.dataStore)
+		puller := images.NewPuller(cli, images.NewRegistryClient(c.dataStore), registries)
 		if err := puller.Pull(ctx, img); err != nil {
 			return nil, errors.Wrapf(err, "pull image error %s", img.FullName())
 		}

@@ -4,7 +4,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/portainer/portainer/api/dataservices"
+	portainer "github.com/portainer/portainer/api"
 	"github.com/portainer/portainer/api/logs"
 
 	"github.com/docker/docker/api/types/image"
@@ -15,21 +15,22 @@ import (
 type Puller struct {
 	client         *client.Client
 	registryClient *RegistryClient
-	dataStore      dataservices.DataStore
+	registries     []portainer.Registry
 }
 
-func NewPuller(client *client.Client, registryClient *RegistryClient, dataStore dataservices.DataStore) *Puller {
+// NewPuller creates a Puller which can authenticate with the given registries only.
+func NewPuller(client *client.Client, registryClient *RegistryClient, registries []portainer.Registry) *Puller {
 	return &Puller{
 		client:         client,
 		registryClient: registryClient,
-		dataStore:      dataStore,
+		registries:     registries,
 	}
 }
 
 func (puller *Puller) Pull(ctx context.Context, img Image) error {
 	log.Debug().Str("image", img.FullName()).Msg("starting to pull the image")
 
-	registryAuth, err := puller.registryClient.EncodedRegistryAuth(img)
+	registryAuth, err := puller.registryClient.EncodedRegistryAuthFrom(img, puller.registries)
 	if err != nil {
 		log.Debug().
 			Str("image", img.FullName()).

@@ -9,6 +9,7 @@ import (
 	"github.com/portainer/portainer/api/docker/imagestatus"
 	"github.com/portainer/portainer/api/http/middlewares"
 	"github.com/portainer/portainer/api/http/security"
+	"github.com/portainer/portainer/api/internal/registryutils/access"
 	"github.com/portainer/portainer/api/logs"
 	httperror "github.com/portainer/portainer/pkg/libhttp/error"
 	"github.com/portainer/portainer/pkg/libhttp/request"
@@ -61,7 +62,7 @@ func (handler *Handler) containerImageStatus(w http.ResponseWriter, r *http.Requ
 	var registries []portainer.Registry
 	if err := handler.dataStore.ViewTx(func(tx dataservices.DataStoreTx) error {
 		var err error
-		registries, err = imagestatus.AccessibleRegistries(tx, securityContext, endpoint.ID)
+		registries, err = access.AccessibleRegistries(tx, securityContext, endpoint.ID)
 
 		return err
 	}); err != nil {

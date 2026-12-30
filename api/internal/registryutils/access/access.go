@@ -103,3 +103,13 @@ func GetAccessibleRegistry(
 
 	return
 }
+
+// AccessibleRegistries returns the registries whose credentials the user may use on the environment.
+func AccessibleRegistries(tx dataservices.DataStoreTx, securityContext *security.RestrictedRequestContext, endpointID portainer.EndpointID) ([]portainer.Registry, error) {
+	registries, err := tx.Registry().ReadAll()
+	if err != nil {
+		return nil, err
+	}
+
+	return security.FilterRegistries(registries, securityContext.User, securityContext.UserMemberships, endpointID), nil
+}

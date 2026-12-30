@@ -16,6 +16,7 @@ import (
 
 	dockertypes "github.com/docker/docker/api/types"
 	"github.com/docker/docker/api/types/image"
+	registrytypes "github.com/docker/docker/api/types/registry"
 )
 
 // @summary Execute a webhook
@@ -104,7 +105,15 @@ func (handler *Handler) executeServiceWebhook(
 			return httperror.InternalServerError("Error getting registry", err)
 		}
 
-		if registry.Authentication {
+		if registry.Authentication && !registryutils.ImageMatchesRegistryURL(service.Spec.TaskTemplate.ContainerSpec.Image, registry.URL) {
+			log.Warn().Str("service_id", resourceID).Int("registry_id", int(registry.ID)).Msg("the image of the service is not on the registry of the webhook, updating it without credentials")
+
+			// Docker keeps using the credentials stored with the service when none are sent, so send empty ones
+			serviceUpdateOptions.EncodedRegistryAuth, err = registrytypes.EncodeAuthConfig(registrytypes.AuthConfig{})
+			if err != nil {
+				return httperror.InternalServerError("Error getting registry auth header", err)
+			}
+		} else if registry.Authentication {
 			if err := registryutils.EnsureRegTokenValid(handler.DataStore, registry); err != nil {
 				log.Warn().Err(err).Msgf("registry auth token renewal failed for registry %d", registry.ID)
 			}
